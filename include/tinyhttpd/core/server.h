@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tinyhttpd/core/thread_pool.h"
+#include "tinyhttpd/net/socket_types.h"
 #include "tinyhttpd/static/static_file_handler.h"
 #include "tinyhttpd/utils/config.h"
 
@@ -9,7 +10,6 @@
 #include <deque>
 #include <mutex>
 #include <string>
-#include <winsock2.h>
 
 namespace tinyhttpd {
 
@@ -26,7 +26,7 @@ public:
 private:
     void setupListeningSocket();
     void acceptLoop();
-    void handleClient(SOCKET clientSocket, std::string endpoint);
+    void handleClient(SocketHandle clientSocket, std::string endpoint);
     HttpResponse dispatch(const HttpRequest& request) const;
     HttpResponse handleApi(const HttpRequest& request) const;
     void recordAccess(const std::string& endpoint,
@@ -54,7 +54,7 @@ private:
     mutable std::atomic<unsigned long long> peakActiveConnections_{0};
     mutable std::mutex recentMutex_;
     std::deque<AccessRecord> recentRequests_;
-    SOCKET listenSocket_ = INVALID_SOCKET;
+    SocketHandle listenSocket_ = invalidSocket;
 };
 
 }  // namespace tinyhttpd

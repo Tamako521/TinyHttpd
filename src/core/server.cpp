@@ -5,13 +5,13 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <thread>
 #include <utility>
-#include <ws2tcpip.h>
 
 namespace tinyhttpd {
 namespace {
@@ -41,18 +41,22 @@ private:
     std::atomic<unsigned long long>& peak_;
 };
 
-void closeSocket(SOCKET socket) {
-    if (socket != INVALID_SOCKET) {
+void closeSocket(SocketHandle socket) {
+    if (socket != invalidSocket) {
+#ifdef _WIN32
         closesocket(socket);
+#else
+        close(socket);
+#endif
     }
 }
 
-bool sendAll(SOCKET socket, const std::string& data) {
+bool sendAll(SocketHandle socket, const std::string& data) {
     std::size_t sentTotal = 0;
     while (sentTotal < data.size()) {
         const int remaining = static_cast<int>(data.size() - sentTotal);
         const int sent = send(socket, data.data() + sentTotal, remaining, 0);
-        if (sent == SOCKET_ERROR || sent == 0) {
+        if (sent == socketError || sent == 0) {
             return false;
         }
         sentTotal += static_cast<std::size_t>(sent);
@@ -166,16 +170,20 @@ void Server::start() {
 
 void Server::setupListeningSocket() {
     listenSocket_ = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (listenSocket_ == INVALID_SOCKET) {
+    if (listenSocket_ == invalidSocket) {
         throw std::runtime_error("failed to create listen socket");
     }
 
+#ifdef _WIN32
     BOOL reuse = TRUE;
+#else
+    int reuse = 1;
+#endif
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
 
     sockaddr_in address{};
     address.sin_family = AF_INET;
-    address.sin_port = htons(static_cast<u_short>(config_.port));
+    address.sin_port = htons(static_cast<uint16_t>(config_.port));
 
     if (config_.host == "0.0.0.0") {
         address.sin_addr.s_addr = htonl(INADDR_ANY);
@@ -183,11 +191,11 @@ void Server::setupListeningSocket() {
         throw std::runtime_error("invalid host in config");
     }
 
-    if (bind(listenSocket_, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == SOCKET_ERROR) {
+    if (bind(listenSocket_, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == socketError) {
         throw std::runtime_error("failed to bind listen socket");
     }
 
-    if (listen(listenSocket_, config_.listenBacklog) == SOCKET_ERROR) {
+    if (listen(listenSocket_, config_.listenBacklog) == socketError) {
         throw std::runtime_error("failed to listen");
     }
 }
@@ -195,9 +203,9 @@ void Server::setupListeningSocket() {
 void Server::acceptLoop() {
     while (true) {
         sockaddr_in clientAddress{};
-        int addressLength = sizeof(clientAddress);
-        SOCKET clientSocket = accept(listenSocket_, reinterpret_cast<sockaddr*>(&clientAddress), &addressLength);
-        if (clientSocket == INVALID_SOCKET) {
+        SocketLength addressLength = sizeof(clientAddress);
+        SocketHandle clientSocket = accept(listenSocket_, reinterpret_cast<sockaddr*>(&clientAddress), &addressLength);
+        if (clientSocket == invalidSocket) {
             Logger::instance().error("accept failed");
             continue;
         }
@@ -210,13 +218,21 @@ void Server::acceptLoop() {
     }
 }
 
-void Server::handleClient(SOCKET clientSocket, std::string endpoint) {
+void Server::handleClient(SocketHandle clientSocket, std::string endpoint) {
     ConnectionCounter connectionCounter(activeConnections_, peakActiveConnections_);
     const auto started = std::chrono::steady_clock::now();
 
     const int timeoutMs = config_.requestTimeoutMs;
+#ifdef _WIN32
     setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeoutMs), sizeof(timeoutMs));
     setsockopt(clientSocket, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&timeoutMs), sizeof(timeoutMs));
+#else
+    timeval timeout{};
+    timeout.tv_sec = timeoutMs / 1000;
+    timeout.tv_usec = (timeoutMs % 1000) * 1000;
+    setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+    setsockopt(clientSocket, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+#endif
 
     std::string rawRequest;
     char buffer[2048];
@@ -422,9 +438,9 @@ std::string Server::recentRequestsJson() const {
 }
 
 void Server::closeListeningSocket() {
-    if (listenSocket_ != INVALID_SOCKET) {
-        closesocket(listenSocket_);
-        listenSocket_ = INVALID_SOCKET;
+    if (listenSocket_ != invalidSocket) {
+        closeSocket(listenSocket_);
+        listenSocket_ = invalidSocket;
     }
 }
 
