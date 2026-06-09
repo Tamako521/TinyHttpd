@@ -1,0 +1,12 @@
+/previous_learn
+/build
+/builds
+/out
+/.codex
+/.codebuddy
+/docs
+/.vscode
+*.exe
+*.obj
+*.pdb
+*.ilk

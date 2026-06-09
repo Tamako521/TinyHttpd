@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TinyHttpd · 接口演示</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="mark">T</span>
+      <span>TinyHttpd</span>
+    </a>
+    <nav>
+      <a href="/">运行概览</a>
+      <a class="active" href="/playground.html">接口演示</a>
+      <a href="/docs.html">项目说明</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-title">
+      <p class="eyebrow">API Playground</p>
+      <h1>接口演示</h1>
+      <p class="summary">点击按钮可以直接请求服务器 API。`/api/sleep` 会故意等待 800ms，更容易在首页观察活跃连接与峰值并发。</p>
+    </section>
+
+    <section class="content-grid wide-left">
+      <article class="panel lab">
+        <h2>请求面板</h2>
+        <div class="button-row">
+          <button data-endpoint="/api/status">GET /api/status</button>
+          <button data-endpoint="/api/time">GET /api/time</button>
+          <button data-endpoint="/api/sleep?ms=1200">GET /api/sleep?ms=1200</button>
+          <button data-endpoint="/api/echo-path?name=tiny&from=page">GET /api/echo-path</button>
+          <button data-endpoint="/api/headers">GET /api/headers</button>
+          <button data-endpoint="/api/config">GET /api/config</button>
+          <button data-endpoint="/api/files">GET /api/files</button>
+          <button data-endpoint="/api/file-info?path=/index.html">GET /api/file-info</button>
+          <button data-endpoint="/api/recent">GET /api/recent</button>
+          <button data-endpoint="/api/routes">GET /api/routes</button>
+          <button data-endpoint="/not-exist.html">GET /not-exist.html</button>
+        </div>
+        <pre id="api-output">选择一个接口查看响应。</pre>
+      </article>
+
+      <article class="panel">
+        <h2>并发测试命令</h2>
+        <pre class="code-block">1..50 | ForEach-Object {
+  Start-Job {
+    Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8086/api/sleep?ms=1200" | Out-Null
+  }
+}</pre>
+        <p class="note">活跃连接是瞬时值；峰值并发会记录服务器启动后 worker 同时处理连接的最高值。默认线程数已提升到 32，所以 `/api/sleep` 更容易观察到明显峰值。</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

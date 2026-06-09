@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TinyHttpd · 项目说明</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="mark">T</span>
+      <span>TinyHttpd</span>
+    </a>
+    <nav>
+      <a href="/">运行概览</a>
+      <a href="/playground.html">接口演示</a>
+      <a class="active" href="/docs.html">项目说明</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-title">
+      <p class="eyebrow">Project Notes</p>
+      <h1>项目说明</h1>
+      <p class="summary">这一页把 TinyHttpd 的模块职责、功能边界和测试方式整理成答辩时容易讲清楚的结构。</p>
+    </section>
+
+    <section class="content-grid wide-left">
+      <article class="panel">
+        <h2>模块划分</h2>
+        <div class="timeline">
+          <div>
+            <strong>net</strong>
+            <p>负责 WinSock 初始化、监听 socket 和基础网络调用。</p>
+          </div>
+          <div>
+            <strong>core</strong>
+            <p>负责服务器生命周期、accept 循环、线程池和连接处理。</p>
+          </div>
+          <div>
+            <strong>http</strong>
+            <p>负责请求解析、查询参数解析、响应构造、状态码和响应头。</p>
+          </div>
+          <div>
+            <strong>static</strong>
+            <p>负责静态文件读取、MIME 类型识别和目录穿越防护。</p>
+          </div>
+          <div>
+            <strong>utils</strong>
+            <p>负责配置读取、日志输出和基础工具能力。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>功能边界</h2>
+        <ul class="check-list">
+          <li>支持 GET 和 HEAD</li>
+          <li>支持静态文件与 JSON API</li>
+          <li>支持查询参数解析，例如 `/api/sleep?ms=1200`</li>
+          <li>支持请求耗时日志、请求总数、活跃连接和峰值并发统计</li>
+          <li>默认线程池为 32 个 worker，并支持配置 listen backlog</li>
+          <li>支持最近请求记录和静态目录概览 API</li>
+          <li>支持单个静态文件信息查询，便于展示 MIME 与路径安全检查</li>
+          <li>支持短连接，不实现 keep-alive</li>
+          <li>不支持 POST 请求体解析</li>
+          <li>不支持 HTTPS、CGI、WebSocket</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="panel command-panel">
+      <h2>常用测试命令</h2>
+      <pre class="code-block">cmake --build build
+.\build\TinyHttpd.exe
+
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8086/
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8086/api/status
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8086/api/routes
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8086/api/recent
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8086/api/files
+Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8086/api/file-info?path=/index.html"
+Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8086/api/sleep?ms=1200"
+curl.exe -I http://127.0.0.1:8086/</pre>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

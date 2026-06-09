@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TinyHttpd · 运行概览</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="mark">T</span>
+      <span>TinyHttpd</span>
+    </a>
+    <nav>
+      <a class="active" href="/">运行概览</a>
+      <a href="/playground.html">接口演示</a>
+      <a href="/docs.html">项目说明</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero hero-dashboard">
+      <div class="hero-copy">
+        <p class="eyebrow">C++17 · WinSock2 · Thread Pool</p>
+        <h1>迷你 HTTP 服务器</h1>
+        <p class="summary">TinyHttpd 使用阻塞 socket 和固定线程池处理请求，提供静态文件、JSON API、错误响应和目录安全检查。这里是项目运行概览，适合作为课程答辩的第一屏。</p>
+        <div class="actions">
+          <a href="/playground.html">打开接口演示</a>
+          <a href="/docs.html">查看项目说明</a>
+        </div>
+      </div>
+
+      <div class="terminal" aria-label="服务器日志示意">
+        <div class="terminal-bar">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <pre>[INFO] TinyHttpd started at http://localhost:8086
+[INFO] accepted 127.0.0.1:52104
+[INFO] GET /index.html 200
+[INFO] GET /api/status 200
+[INFO] peak_active_connections updated</pre>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <article>
+        <span class="label">运行状态</span>
+        <strong id="server-status">--</strong>
+      </article>
+      <article>
+        <span class="label">运行时长</span>
+        <strong id="uptime">--</strong>
+      </article>
+      <article>
+        <span class="label">请求总数</span>
+        <strong id="total-requests">--</strong>
+      </article>
+      <article>
+        <span class="label">活跃连接</span>
+        <strong id="active-connections">--</strong>
+      </article>
+      <article class="highlight">
+        <span class="label">峰值并发</span>
+        <strong id="peak-active-connections">--</strong>
+      </article>
+      <article>
+        <span class="label">等待任务</span>
+        <strong id="pending-tasks">--</strong>
+      </article>
+      <article>
+        <span class="label">完成任务</span>
+        <strong id="completed-tasks">--</strong>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel">
+        <h2>项目能力</h2>
+        <div class="feature-list">
+          <div>
+            <span class="feature-icon">HTTP</span>
+            <h3>请求解析</h3>
+            <p>解析请求行、请求头和查询参数，支持 GET 与 HEAD，异常请求返回明确状态码。</p>
+          </div>
+          <div>
+            <span class="feature-icon">FILE</span>
+            <h3>静态文件</h3>
+            <p>从 public 目录返回 HTML、CSS、JS，并根据扩展名设置 MIME 类型。</p>
+          </div>
+          <div>
+            <span class="feature-icon">POOL</span>
+            <h3>线程池</h3>
+            <p>accept 主循环只接收连接，工作线程负责读取、分发、计时和响应。</p>
+          </div>
+          <div>
+            <span class="feature-icon">SAFE</span>
+            <h3>基础防护</h3>
+            <p>限制请求头大小，配置请求超时，规范化文件路径，拒绝目录穿越访问。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel status-card">
+        <h2>实时状态 JSON</h2>
+        <pre id="api-output" data-auto-status="true">正在请求 /api/status ...</pre>
+      </article>
+    </section>
+
+    <section class="panel flow-panel">
+      <h2>请求处理流程</h2>
+      <div class="flow">
+        <span>浏览器</span>
+        <span>WinSock</span>
+        <span>线程池</span>
+        <span>HTTP 解析</span>
+        <span>文件或 API</span>
+        <span>响应返回</span>
+      </div>
+    </section>
+
+    <section class="panel recent-panel">
+      <h2>最近请求</h2>
+      <div id="recent-list" class="recent-list">正在请求 /api/recent ...</div>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
